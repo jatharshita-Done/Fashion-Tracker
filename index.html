@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IICM Mandi Fashion Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F1F3F6; --ink:#161A23; --muted:#667085; --line:#D9DEE6; --accent:#B8324A; --card:#FFFFFF; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'DM Sans',system-ui,sans-serif; line-height:1.5; }
+  h1,h2,h3 { font-family:'Bricolage Grotesque',system-ui,sans-serif; margin:0; line-height:1.15; }
+  button,input,select,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:18px clamp(16px,4vw,40px); background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  h1 { font-size:1.4rem; margin-right:auto; }
+  nav { display:flex; gap:4px; }
+  .nav-btn { border:0; background:none; padding:8px 14px; border-radius:999px; color:var(--muted); }
+  .nav-btn.active { background:var(--ink); color:#fff; }
+  .primary { background:var(--accent); color:#fff; border:0; padding:9px 16px; border-radius:8px; font-weight:700; }
+  .ghost { background:#fff; border:1px solid var(--line); padding:9px 16px; border-radius:8px; }
+  .danger { background:none; border:1px solid var(--accent); color:var(--accent); padding:8px 14px; border-radius:8px; }
+  .badge { display:none; background:#FBEBC2; color:#7A5600; border:0; padding:8px 14px; border-radius:999px; font-weight:700; }
+  .badge.show { display:inline-block; }
+
+  main { max-width:1200px; margin:0 auto; padding:24px clamp(16px,4vw,40px) 60px; }
+  .page-title { font-size:1.8rem; margin-bottom:16px; }
+  .note { color:var(--muted); font-size:.85rem; margin-top:40px; }
+  .banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#FBEBC2; color:#5C4200; border-radius:10px; padding:12px 16px; margin-bottom:20px; }
+  .warn { background:#F8DDE2; color:#8A2236; border-radius:10px; padding:12px 16px; margin-bottom:20px; }
+
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .tab { border:1px solid var(--line); background:#fff; padding:8px 16px; border-radius:999px; }
+  .tab.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .tab span { opacity:.6; margin-left:6px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:18px; }
+  .card { display:block; width:100%; padding:0; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .card:hover { border-color:var(--ink); }
+  .thumb { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; }
+  .ph { display:grid; place-items:center; aspect-ratio:3/4; width:100%; font-family:'Bricolage Grotesque',sans-serif; font-size:3.2rem; color:rgba(22,26,35,.35); }
+  .card-body { display:block; padding:10px 12px 12px; }
+  .card-body strong { display:block; }
+  .sub { display:block; color:var(--muted); font-size:.9rem; }
+  .chip { display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:500; }
+  .s-tobemade { background:#F8DDE2; color:#8A2236; }
+  .s-ordered { background:#FBEBC2; color:#7A5600; }
+  .s-delivered { background:#D5E6FB; color:#1B4F8F; }
+  .s-have { background:#D4EFDD; color:#1D6B3C; }
+
+  .strip { display:grid; grid-template-columns:repeat(3,1fr); height:120px; background:var(--line); }
+  .strip > * { width:100%; height:100%; object-fit:cover; aspect-ratio:auto; font-size:1.6rem; }
+
+  .board { columns:200px; column-gap:16px; }
+  .board .card { margin-bottom:16px; break-inside:avoid; }
+  .board img.thumb { aspect-ratio:auto; }
+
+  .back { background:none; border:0; padding:0; margin-bottom:18px; color:var(--muted); }
+  .back:hover { color:var(--ink); }
+  .detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:start; }
+  .detail-img { border-radius:12px; overflow:hidden; background:var(--line); animation:zoom .25s ease-out; }
+  .detail-img .thumb,.detail-img .ph { aspect-ratio:4/5; max-height:82vh; }
+  @keyframes zoom { from { transform:scale(.94); opacity:0; } }
+  .detail-info h2 { font-size:2rem; margin:4px 0 18px; }
+  .row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  select,textarea,input[type=text],input[name=mat] { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; width:100%; }
+  .row select { width:auto; }
+  textarea { min-height:90px; resize:vertical; }
+  .mats { list-style:none; padding:0; margin:10px 0; }
+  .mats li { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); }
+  .mats label,.check { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .mats .done { text-decoration:line-through; color:var(--muted); }
+  input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); }
+  .x { background:none; border:0; color:var(--muted); font-size:1.2rem; }
+  .mat-form { display:flex; gap:8px; margin:12px 0 20px; }
+  .empty { color:var(--muted); padding:30px 0; }
+
+  .rev { display:grid; grid-template-columns:110px 1fr; gap:16px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  .rev-img { width:110px; aspect-ratio:3/4; object-fit:cover; border-radius:6px; background:var(--line); }
+  .rev-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; }
+  .rev-fields .wide { grid-column:1/-1; }
+  .rev-fields label { font-weight:500; font-size:.9rem; }
+  .rev-fields label > * { margin-top:4px; font-weight:400; }
+  .rev-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  @media (max-width:760px) { .detail-grid { grid-template-columns:1fr; gap:20px; } .rev { grid-template-columns:80px 1fr; } .rev-img { width:80px; } .rev-fields { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { .detail-img { animation:none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IICM Mandi Fashion Tracker</h1>
+  <button class="badge" id="reviewBtn"></button>
+  <nav>
+    <button class="nav-btn" data-nav="tracker">Tracker</button>
+    <button class="nav-btn" data-nav="people">People</button>
+  </nav>
+</header>
+
+<main id="app"></main>
+
+<script>
+  // ---------- SETTINGS ----------
+  const PHOTO_FOLDER = 'photos';        // folder holding all photos
+  const MANIFEST = 'photos.json';       // list of photo names, made by make_manifest.py
+  const STORE_KEY = 'fashionClubTracker2';
+  const STATUSES = [
+    { key:'tobemade', label:'To be made' },
+    { key:'ordered', label:'Ordered' },
+    { key:'delivered', label:'Delivered' },
+    { key:'have', label:'Have' }
+  ];
+
+  // ---------- DATA ----------
+  // items = confirmed records. Each one: { id, file, person, name, type, status, made, materials[], notes }
+  function load() {
+    try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) {}
+    return [];
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+    catch (e) { alert('Could not save in this browser.'); }
+  }
+  let items = load();
+  let manifest = null;          // list of photo file names, or null if it could not be read
+  let manifestError = '';
+  const state = { view:'tracker', status:'tobemade', person:null, itemId:null, backTo:null };
+
+  async function init() {
+    try {
+      const r = await fetch(MANIFEST, { cache:'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      manifest = await r.json();
+    } catch (e) {
+      manifestError = 'Could not read ' + MANIFEST + '. Run make_manifest.py, and open the site through Live Server or the deployed link.';
+    }
+    render();
+  }
+
+  // ---------- HELPERS ----------
+  const app = document.getElementById('app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const statusLabel = key => (STATUSES.find(s => s.key === key) || {}).label || key;
+  const people = () => [...new Set(items.map(i => i.person))].sort((a, b) => a.localeCompare(b));
+  const current = () => (state.view === 'detail' ? items.find(i => i.id === state.itemId) : null);
+  const photoUrl = file => PHOTO_FOLDER + '/' + encodeURIComponent(file);
+
+  // Photos in the folder that are not in the tracker yet
+  const pending = () => (manifest ? manifest.filter(f => !items.some(i => i.file === f)) : []);
+  // Tracker items whose photo has disappeared from the folder
+  const missing = () => (manifest ? items.filter(i => i.file && !manifest.includes(i.file)) : []);
+  const reviewCount = () => pending().length + missing().length;
+
+  // "Aanya-Red Gown.jpg" -> person "Aanya", item "Red Gown" (split at the first hyphen)
+  function parseName(file) {
+    const base = file.replace(/\.[^.]+$/, '').trim();
+    const i = base.indexOf('-');
+    if (i < 1 || i === base.length - 1) return { person:'', name:base, ok:false };
+    return { person:base.slice(0, i).trim(), name:base.slice(i + 1).trim(), ok:true };
+  }
+  // Same person with different capital letters? Reuse the existing spelling
+  const canonPerson = name => people().find(p => p.toLowerCase() === name.toLowerCase()) || name;
+
+  function distance(a, b) {
+    const d = Array.from({ length:a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+
+  function picture(item, cls = 'thumb') {
+    if (item.file) return `<img class="${cls}" src="${photoUrl(item.file)}" alt="${esc(item.name)}">`;
+    const hue = [...item.name].reduce((h, c) => h + c.charCodeAt(0), 0) % 360;
+    return `<span class="ph" style="background:hsl(${hue} 35% 84%)">${esc(item.name.charAt(0).toUpperCase())}</span>`;
+  }
+  const chip = item => `<span class="chip s-${item.status}">${statusLabel(item.status)}</span>`;
+  const itemCard = item => `<button class="card" data-act="open" data-id="${esc(item.id)}">
+      ${picture(item)}
+      <span class="card-body"><strong>${esc(item.name)}</strong><span class="sub">${esc(item.person)}</span>${chip(item)}</span>
+    </button>`;
+
+  function bannerHtml() {
+    const n = reviewCount();
+    return n ? `<div class="banner"><span>${n} thing${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} your answer before they show up here.</span>
+      <button class="primary" data-act="review">Answer now</button></div>` : '';
+  }
+
+  // ---------- VIEWS ----------
+  function trackerView() {
+    const tabs = STATUSES.map(s => {
+      const n = items.filter(i => i.status === s.key).length;
+      return `<button class="tab ${state.status === s.key ? 'active' : ''}" data-act="tab" data-v="${s.key}">${s.label}<span>${n}</span></button>`;
+    }).join('');
+    const list = items.filter(i => i.status === state.status);
+    const body = list.length
+      ? `<div class="grid">${list.map(itemCard).join('')}</div>`
+      : `<p class="empty">${items.length ? 'Nothing in this tab yet.' : 'No items yet. Put photos named Person-Item.jpg in the photos folder, run make_manifest.py, and reload.'}</p>`;
+    return `${manifestError ? `<div class="warn">${esc(manifestError)}</div>` : ''}${bannerHtml()}
+      <h2 class="page-title">Outfits and props</h2><div class="tabs">${tabs}</div>${body}
+      <p class="note">Statuses, ticks and notes are saved in this browser only for now.</p>`;
+  }
+
+  function peopleView() {
+    const folders = people().map(name => {
+      const mine = items.filter(i => i.person === name);
+      return `<button class="card" data-act="folder" data-v="${esc(name)}">
+        <span class="strip">${mine.slice(0, 3).map(i => picture(i)).join('')}</span>
+        <span class="card-body"><strong>${esc(name)}</strong><span class="sub">${mine.length} item${mine.length === 1 ? '' : 's'}</span></span>
+      </button>`;
+    }).join('');
+    return `${bannerHtml()}<h2 class="page-title">People</h2>` +
+      (folders ? `<div class="grid">${folders}</div>` : `<p class="empty">No folders yet. They appear once you confirm your first photos.</p>`);
+  }
+
+  function personView() {
+    const mine = items.filter(i => i.person === state.person);
+    return `<button class="back" data-act="people">← All people</button>
+      <h2 class="page-title">${esc(state.person)}</h2>
+      <div class="board">${mine.map(itemCard).join('')}</div>`;
+  }
+
+  function reviewView() {
+    const typeOpts = '<option value="costume">Costume</option><option value="prop">Prop</option>';
+    const statusOpts = STATUSES.map(s => `<option value="${s.key}">${s.label}</option>`).join('');
+    const newRows = pending().map(file => {
+      const p = parseName(file);
+      return `<div class="rev" data-file="${esc(file)}">
+        <img class="rev-img" src="${photoUrl(file)}" alt="">
+        <div class="rev-fields">
+          <span class="sub wide">${esc(file)}${p.ok ? '' : '. This name is not in the Person-Item format, so please fill in who it is for.'}</span>
+          <label>Person <input type="text" name="person" list="personList" value="${esc(canonPerson(p.person))}"></label>
+          <label>Item <input type="text" name="name" value="${esc(p.name)}"></label>
+          <label>Type <select name="type">${typeOpts}</select></label>
+          <label>Status <select name="status">${statusOpts}</select></label>
+          <div class="wide rev-actions"><button class="primary" data-act="confirm">Add to tracker</button></div>
+        </div>
+      </div>`;
+    }).join('');
+    const goneRows = missing().map(i => `<div class="rev">
+        <span class="ph" style="aspect-ratio:3/4;font-size:1.4rem;border-radius:6px">?</span>
+        <div class="rev-fields">
+          <span class="wide"><strong>${esc(i.person)}: ${esc(i.name)}</strong><span class="sub">The photo ${esc(i.file)} is no longer in the folder. Was it renamed or deleted?</span></span>
+          <div class="wide rev-actions">
+            <button class="ghost" data-act="keepMissing" data-id="${esc(i.id)}">Keep it without a photo</button>
+            <button class="danger" data-act="removeMissing" data-id="${esc(i.id)}">Remove from tracker</button>
+          </div>
+        </div>
+      </div>`).join('');
+    const body = newRows || goneRows
+      ? (newRows ? `<h3 style="margin:8px 0 12px">New photos</h3>${newRows}` : '') + (goneRows ? `<h3 style="margin:20px 0 12px">Photos that disappeared</h3>${goneRows}` : '')
+      : `<p class="empty">All sorted. Nothing needs your answer.</p>`;
+    return `<datalist id="personList">${people().map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+      <h2 class="page-title">Needs your answer</h2>${body}`;
+  }
+
+  function detailView(item) {
+    const bought = item.materials.filter(m => m.bought).length;
+    const mats = item.materials.map((m, i) => `
+      <li>
+        <label><input type="checkbox" data-mat="${i}" ${m.bought ? 'checked' : ''}><span class="${m.bought ? 'done' : ''}">${esc(m.name)}</span></label>
+        <button class="x" data-act="delmat" data-i="${i}" aria-label="Remove ${esc(m.name)}">×</button>
+      </li>`).join('');
+    const options = STATUSES.map(s => `<option value="${s.key}" ${s.key === item.status ? 'selected' : ''}>${s.label}</option>`).join('');
+    return `<button class="back" data-act="back">← Back</button>
+      <div class="detail-grid">
+        <div class="detail-img">${picture(item)}</div>
+        <div class="detail-info">
+          <span class="sub">${item.type === 'prop' ? 'Prop' : 'Costume'} for ${esc(item.person)}</span>
+          <h2>${esc(item.name)}</h2>
+          <div class="row"><label for="statusSel">Status</label><select id="statusSel" data-field="status">${options}</select></div>
+          <label class="check row"><input type="checkbox" data-field="made" ${item.made ? 'checked' : ''}> Made</label>
+          <h3>Raw materials (${bought} of ${item.materials.length} bought)</h3>
+          <ul class="mats">${mats || '<li class="sub">No materials listed yet.</li>'}</ul>
+          <form class="mat-form" id="matForm"><input name="mat" placeholder="Add a material" autocomplete="off"><button class="ghost" type="submit">Add</button></form>
+          <label for="notes"><strong>Notes</strong></label>
+          <textarea id="notes" data-field="notes" placeholder="Size, deadline, vendor, anything else">${esc(item.notes)}</textarea>
+          <p><button class="danger" data-act="delete">Delete item</button></p>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const item = current();
+    if (state.view === 'detail' && !item) state.view = 'tracker';
+    const navKey = state.view === 'detail' ? (state.backTo && state.backTo.view === 'tracker' ? 'tracker' : 'people')
+                 : state.view === 'person' ? 'people' : state.view;
+    document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === navKey));
+    const n = reviewCount();
+    const badge = document.getElementById('reviewBtn');
+    badge.classList.toggle('show', n > 0);
+    badge.textContent = n + ' to review';
+    app.innerHTML = state.view === 'tracker' ? trackerView()
+                  : state.view === 'people' ? peopleView()
+                  : state.view === 'person' ? personView()
+                  : state.view === 'review' ? reviewView()
+                  : detailView(item);
+  }
+
+  function goBack() {
+    const b = state.backTo || { view:'tracker', status:state.status, person:null };
+    Object.assign(state, b, { itemId:null });
+    if (state.view === 'person' && !items.some(i => i.person === state.person)) state.view = 'people';
+    render(); window.scrollTo(0, 0);
+  }
+
+  // ---------- EVENTS ----------
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+    state.view = b.dataset.nav; render(); window.scrollTo(0, 0);
+  }));
+  document.getElementById('reviewBtn').addEventListener('click', () => { state.view = 'review'; render(); window.scrollTo(0, 0); });
+
+  app.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const act = t.dataset.act;
+    if (act === 'tab') { state.status = t.dataset.v; render(); }
+    else if (act === 'open') {
+      state.backTo = { view:state.view, status:state.status, person:state.person };
+      state.itemId = t.dataset.id; state.view = 'detail'; render(); window.scrollTo(0, 0);
+    }
+    else if (act === 'folder') { state.view = 'person'; state.person = t.dataset.v; render(); window.scrollTo(0, 0); }
+    else if (act === 'people') { state.view = 'people'; render(); }
+    else if (act === 'review') { state.view = 'review'; render(); window.scrollTo(0, 0); }
+    else if (act === 'back') goBack();
+    else if (act === 'delmat') { current().materials.splice(Number(t.dataset.i), 1); save(); render(); }
+    else if (act === 'delete') {
+      if (confirm('Delete this item from the tracker?\n\nIts photo stays in the photos folder, so it will come back for review unless you also delete the photo.')) {
+        items = items.filter(i => i.id !== state.itemId); save(); goBack();
+      }
+    }
+    else if (act === 'removeMissing') { items = items.filter(i => i.id !== t.dataset.id); save(); render(); }
+    else if (act === 'keepMissing') { const it = items.find(i => i.id === t.dataset.id); if (it) it.file = null; save(); render(); }
+    else if (act === 'confirm') confirmRow(t.closest('.rev'));
+  });
+
+  function confirmRow(row) {
+    const val = n => row.querySelector(`[name=${n}]`).value.trim();
+    let person = val('person'), name = val('name');
+    if (!person || !name) { alert('Please fill in both the person and the item name.'); return; }
+    person = canonPerson(person);
+    if (!people().includes(person)) {
+      const near = people().find(p => distance(p.toLowerCase(), person.toLowerCase()) <= 2);
+      if (near && confirm(`"${person}" looks a lot like "${near}".\n\nOK = same person (use "${near}")\nCancel = a different person`)) person = near;
+    }
+    items.push({ id:row.dataset.file, file:row.dataset.file, person, name, type:val('type'), status:val('status'), made:false, materials:[], notes:'' });
+    save(); render();
+  }
+
+  app.addEventListener('change', e => {
+    const item = current(); if (!item) return;
+    const t = e.target;
+    if (t.dataset.field === 'status') { item.status = t.value; save(); render(); }
+    else if (t.dataset.field === 'made') { item.made = t.checked; save(); render(); }
+    else if (t.dataset.mat !== undefined) { item.materials[Number(t.dataset.mat)].bought = t.checked; save(); render(); }
+  });
+  app.addEventListener('input', e => {
+    if (e.target.dataset.field === 'notes') { const item = current(); if (item) { item.notes = e.target.value; save(); } }
+  });
+  app.addEventListener('submit', e => {
+    if (e.target.id !== 'matForm') return;
+    e.preventDefault();
+    const v = e.target.elements.mat.value.trim();
+    if (v) { current().materials.push({ name:v, bought:false }); save(); render(); }
+  });
+
+  render();
+  init();
+</script>
+</body>
+</html>
