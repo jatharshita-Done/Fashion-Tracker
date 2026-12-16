@@ -89,6 +89,12 @@
 
   @media (max-width:760px) { .detail-grid { grid-template-columns:1fr; gap:20px; } .rev { grid-template-columns:80px 1fr; } .rev-img { width:80px; } .rev-fields { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion:reduce) { .detail-img { animation:none; } }
+
+    .card { position:relative; }
+  .card.is-made .thumb, .card.is-made .ph, .card.is-made .card-body { opacity:.45; }
+  .tick { position:absolute; top:10px; right:10px; z-index:1; width:30px; height:30px; border-radius:50%; background:#1D6B3C; color:#fff; display:grid; place-items:center; font-size:1.1rem; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+
+
 </style>
 </head>
 <body>
@@ -181,7 +187,8 @@
     return `<span class="ph" style="background:hsl(${hue} 35% 84%)">${esc(item.name.charAt(0).toUpperCase())}</span>`;
   }
   const chip = item => `<span class="chip s-${item.status}">${statusLabel(item.status)}</span>`;
-  const itemCard = item => `<button class="card" data-act="open" data-id="${esc(item.id)}">
+   const itemCard = item => `<button class="card ${item.made ? 'is-made' : ''}" data-act="open" data-id="${esc(item.id)}">
+      ${item.made ? '<span class="tick" aria-label="Made">✓</span>' : ''}
       ${picture(item)}
       <span class="card-body"><strong>${esc(item.name)}</strong><span class="sub">${esc(item.person)}</span>${chip(item)}</span>
     </button>`;
