@@ -3,7 +3,7 @@ name: Update photo list
 on:
   push:
     paths:
-      - "photos/**"
+      - "Photos/**"
 
 permissions:
   contents: write
