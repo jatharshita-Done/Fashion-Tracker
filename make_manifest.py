@@ -1,7 +1,7 @@
 import json
 import os
 
-PHOTO_FOLDER = "photos"
+PHOTO_FOLDER = "Photos"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 files = sorted(
