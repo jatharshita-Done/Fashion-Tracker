@@ -1,0 +1,24 @@
+name: Update photo list
+
+on:
+  push:
+    paths:
+      - "photos/**"
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild photos.json
+        run: python make_manifest.py
+      - name: Commit the new list
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add photos.json
+          git diff --cached --quiet || git commit -m "Update photo list"
+          git push
